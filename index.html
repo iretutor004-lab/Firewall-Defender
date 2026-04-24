@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Firewall Defender - เกมวางกลยุทธ์ปกป้องเครือข่ายองค์กรจากมัลแวร์ เรียนรู้การใช้ Firewall และ IPS">
+    <title>Firewall Defender | ผู้พิทักษ์ไฟร์วอลล์</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Kanit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Particles -->
+    <canvas id="bg-canvas"></canvas>
+
+    <div id="app">
+        <!-- ================= WELCOME SCREEN ================= -->
+        <div id="welcome-screen" class="screen active">
+            <div class="welcome-container">
+                <div class="logo-container">
+                    <div class="shield-wrapper">
+                        <div class="shield-icon">🛡️</div>
+                        <div class="shield-ring"></div>
+                        <div class="shield-ring ring-2"></div>
+                    </div>
+                    <h1 class="game-title glitch-text" data-text="FIREWALL DEFENDER">FIREWALL DEFENDER</h1>
+                    <p class="subtitle-thai">ผู้พิทักษ์ไฟร์วอลล์</p>
+                </div>
+                <div class="welcome-divider"></div>
+                <p class="subtitle">จำลองเครือข่ายองค์กร วางอุปกรณ์ความปลอดภัยเพื่อสกัดกั้นมัลแวร์<br>และอนุญาตให้ข้อมูลปกติผ่านไปได้อย่างปลอดภัย</p>
+
+                <div class="welcome-badges">
+                    <div class="badge"><span class="badge-icon">🎮</span><span>Tower Defense</span></div>
+                    <div class="badge"><span class="badge-icon">🛡️</span><span>5 Waves</span></div>
+                    <div class="badge"><span class="badge-icon">🔒</span><span>Cyber Security</span></div>
+                </div>
+
+                <div class="how-to-play">
+                    <h3>📖 วิธีการเล่น</h3>
+                    <div class="rule-grid">
+                        <div class="rule-item">
+                            <div class="rule-icon green-glow">📦</div>
+                            <div>
+                                <strong>Green Packet (ข้อมูลปกติ)</strong>
+                                <p>ปล่อยให้ผ่านเข้าเซิร์ฟเวอร์ = ได้คะแนน</p>
+                            </div>
+                        </div>
+                        <div class="rule-item">
+                            <div class="rule-icon red-glow">💀</div>
+                            <div>
+                                <strong>Red Packet (มัลแวร์)</strong>
+                                <p>ต้องทำลายก่อนถึงเซิร์ฟเวอร์! หลุดเข้าไป = เสีย HP</p>
+                            </div>
+                        </div>
+                        <div class="rule-item">
+                            <div class="rule-icon cyan-glow">🧱</div>
+                            <div>
+                                <strong>วางอุปกรณ์ป้องกัน</strong>
+                                <p>เลือกอุปกรณ์ → คลิก/แตะช่องว่างบนแผนที่เพื่อวาง</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="btn-start" class="cyber-btn primary pulse-btn">
+                    <span>🚀 เข้าสู่ระบบป้องกัน</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ================= GAME SCREEN ================= -->
+        <div id="game-screen" class="screen">
+            <!-- HUD -->
+            <header id="game-hud">
+                <div class="hud-group">
+                    <div class="hud-stat hp-stat">
+                        <span class="hud-label">❤️ HP</span>
+                        <div class="hp-bar-wrapper">
+                            <div class="hp-bar" id="hp-bar"></div>
+                        </div>
+                        <span class="hud-value" id="hud-hp">100</span>
+                    </div>
+                </div>
+                <div class="hud-group center-group">
+                    <div class="hud-stat">
+                        <span class="hud-label">💰 CREDITS</span>
+                        <span class="hud-value credits-value" id="hud-credits">300</span>
+                    </div>
+                    <div class="hud-stat">
+                        <span class="hud-label">🌊 WAVE</span>
+                        <span class="hud-value" id="hud-wave">1/5</span>
+                    </div>
+                    <div class="hud-stat">
+                        <span class="hud-label">⭐ SCORE</span>
+                        <span class="hud-value score-value" id="hud-score">0</span>
+                    </div>
+                </div>
+                <div class="hud-group">
+                    <button id="btn-speed" class="hud-speed-btn" title="เร่งความเร็ว">▶ x1</button>
+                    <button id="btn-exit-game" class="hud-exit-btn" title="ออกจากเกม">✕</button>
+                </div>
+            </header>
+
+            <!-- Wave Announcement -->
+            <div id="wave-announce" class="wave-announce hidden">
+                <h2 id="wave-announce-text">🌊 WAVE 1</h2>
+                <p id="wave-announce-desc">เตรียมพร้อม!</p>
+            </div>
+
+            <!-- Game Canvas -->
+            <main id="game-area">
+                <canvas id="game-canvas"></canvas>
+                <!-- Info tooltip on hover/select -->
+                <div id="tower-info-popup" class="tower-info-popup hidden">
+                    <h4 id="popup-name">Firewall</h4>
+                    <p id="popup-desc">คำอธิบาย</p>
+                    <div class="popup-stats">
+                        <span>DMG: <strong id="popup-dmg">20</strong></span>
+                        <span>RATE: <strong id="popup-rate">1.0s</strong></span>
+                        <span>RANGE: <strong id="popup-range">120</strong></span>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Bottom Toolbar -->
+            <footer id="game-toolbar">
+                <div class="toolbar-inner">
+                    <div class="tower-card" data-type="firewall" id="card-firewall">
+                        <div class="tower-icon">🧱</div>
+                        <div class="tower-info">
+                            <h4>Firewall</h4>
+                            <p class="tower-cost">💰 100</p>
+                            <small>ดาเมจสูง ยิงช้า</small>
+                        </div>
+                    </div>
+                    <div class="tower-card" data-type="ips" id="card-ips">
+                        <div class="tower-icon">👁️</div>
+                        <div class="tower-info">
+                            <h4>IPS</h4>
+                            <p class="tower-cost">💰 150</p>
+                            <small>ยิงเร็ว พิสัยไกล</small>
+                        </div>
+                    </div>
+                    <div class="tower-card" data-type="proxy" id="card-proxy">
+                        <div class="tower-icon">🔄</div>
+                        <div class="tower-info">
+                            <h4>Proxy</h4>
+                            <p class="tower-cost">💰 200</p>
+                            <small>ชะลอศัตรู ระยะกว้าง</small>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+
+        <!-- ================= RESULT SCREEN ================= -->
+        <div id="result-screen" class="screen">
+            <div class="result-container">
+                <div class="result-icon-wrapper">
+                    <div class="result-big-icon" id="result-icon">🏆</div>
+                </div>
+                <h2 id="result-title" class="result-title">MISSION COMPLETED!</h2>
+                <p id="result-subtitle" class="result-subtitle">คุณปกป้องเครือข่ายได้สำเร็จ!</p>
+
+                <div class="result-stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-icon">⭐</span>
+                        <span class="stat-value" id="final-score">0</span>
+                        <span class="stat-label">คะแนนรวม</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">❤️</span>
+                        <span class="stat-value" id="final-hp">100</span>
+                        <span class="stat-label">HP เหลือ</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">💀</span>
+                        <span class="stat-value" id="final-kills">0</span>
+                        <span class="stat-label">มัลแวร์ถูกทำลาย</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-icon">📦</span>
+                        <span class="stat-value" id="final-passed">0</span>
+                        <span class="stat-label">ข้อมูลส่งสำเร็จ</span>
+                    </div>
+                </div>
+
+                <div class="knowledge-box">
+                    <h3>💡 สิ่งที่ได้เรียนรู้</h3>
+                    <div class="knowledge-items">
+                        <div class="knowledge-item">
+                            <span class="k-icon">🧱</span>
+                            <div>
+                                <strong>Firewall</strong>
+                                <p>เป็นด่านแรกในการกรองทราฟฟิก ตรวจสอบ IP, Port และ Protocol เพื่อบล็อกการเข้าถึงที่ไม่ได้รับอนุญาต</p>
+                            </div>
+                        </div>
+                        <div class="knowledge-item">
+                            <span class="k-icon">👁️</span>
+                            <div>
+                                <strong>IPS (Intrusion Prevention System)</strong>
+                                <p>ตรวจสอบเนื้อหาของแพ็กเก็ตอย่างละเอียด (Deep Packet Inspection) เพื่อตรวจจับพฤติกรรมที่เป็นอันตราย</p>
+                            </div>
+                        </div>
+                        <div class="knowledge-item">
+                            <span class="k-icon">🔄</span>
+                            <div>
+                                <strong>Proxy Server</strong>
+                                <p>ทำหน้าที่เป็นตัวกลางระหว่างผู้ใช้กับอินเทอร์เน็ต ช่วยกรอง URL, แคชข้อมูล และซ่อนที่อยู่ IP ขององค์กร</p>
+                            </div>
+                        </div>
+                        <div class="knowledge-item">
+                            <span class="k-icon">🏰</span>
+                            <div>
+                                <strong>Defense in Depth</strong>
+                                <p>การจัดวางอุปกรณ์หลายชั้นให้ทำงานร่วมกันจะมีประสิทธิภาพมากกว่าการพึ่งพาอุปกรณ์เพียงตัวเดียว</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="result-actions">
+                    <button id="btn-restart" class="cyber-btn primary">
+                        <span>🔄 เล่นอีกครั้ง</span>
+                    </button>
+                    <button id="btn-home" class="cyber-btn secondary">
+                        <span>🏠 กลับหน้าหลัก</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
